@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIFTWORKS · 裂隙工坊</title>
+  <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="top-left">
+      <div class="tag" id="level-tag">CHAMBER 01 / 07</div>
+      <div id="level-name">初次裂隙</div>
+      <div id="level-sub">FIRST RIFT</div>
+    </div>
+
+    <div id="top-right">
+      <div class="portal-status"><span class="pip cyan" id="pip-a"></span><span class="lbl">α 裂隙</span></div>
+      <div class="portal-status"><span class="pip amber" id="pip-b"></span><span class="lbl">β 裂隙</span></div>
+      <div id="timer">00:00</div>
+    </div>
+
+    <div id="crosshair">
+      <i class="tick t"></i><i class="tick b"></i><i class="tick l"></i><i class="tick r"></i>
+      <i class="dot"></i>
+    </div>
+
+    <div id="interact" class="hidden"></div>
+    <div id="hint-bar"><span class="hint-key">提示</span><span id="hint-text"></span></div>
+    <div id="controls-bar">
+      <span><b>WASD</b> 移动</span><span><b>SPACE</b> 跳跃</span>
+      <span><b>左键</b> α 传送门</span><span><b>右键</b> β 传送门</span>
+      <span><b>E</b> 拾取/放置</span><span><b>R</b> 重开</span><span><b>ESC</b> 暂停</span>
+    </div>
+    <div id="toast" class="hidden"></div>
+    <div id="death-flash"></div>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="panel wide">
+      <div class="eyebrow">A SPATIAL TEST FACILITY · ORIGINAL EDITION</div>
+      <h1>RIFTWORKS<span class="sub">裂隙工坊</span></h1>
+      <p class="lead">
+        两面相连的裂隙，一段不被打断的动量。观察测试室，放置 α / β 两端传送门，
+        带着自己或配重方块穿越空间，激活全部压力板，抵达出口。
+      </p>
+      <div class="cols">
+        <div class="box">
+          <h3>操作指南</h3>
+          <ul class="keys">
+            <li><b>W A S D</b><span>移动 / 空中微调</span></li>
+            <li><b>鼠标</b><span>环视瞄准</span></li>
+            <li><b>鼠标左键</b><span>放置 α 裂隙（青）</span></li>
+            <li><b>鼠标右键</b><span>放置 β 裂隙（琥珀）</span></li>
+            <li><b>SPACE</b><span>跳跃</span></li>
+            <li><b>E</b><span>拾取 / 放置配重方块</span></li>
+            <li><b>R</b><span>重置当前测试室</span></li>
+            <li><b>ESC / P</b><span>暂停菜单</span></li>
+          </ul>
+          <p class="note">传送门只能附着在浅色陶瓷面板上；穿越时速度方向与大小会随出口朝向完整保留。可从已开启的裂隙中射出另一道裂隙。</p>
+        </div>
+        <div class="box">
+          <h3>测试室序列</h3>
+          <div id="level-grid" class="level-grid"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-start" class="primary">进入测试室 01</button>
+        <button id="btn-audio-start" class="ghost">音效：开</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="eyebrow">SIMULATION PAUSED</div>
+      <h2>测试已暂停</h2>
+      <p id="pause-level" class="muted"></p>
+      <div class="actions vertical">
+        <button id="btn-resume" class="primary">继续测试</button>
+        <button id="btn-restart" class="ghost">重开本关 (R)</button>
+        <button id="btn-levels" class="ghost">选择测试室</button>
+        <button id="btn-audio-pause" class="ghost">音效：开</button>
+      </div>
+      <div id="pause-grid" class="level-grid compact"></div>
+    </div>
+  </div>
+
+  <div id="complete-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="eyebrow">CHAMBER CLEARED</div>
+      <h2 id="complete-title">测试完成</h2>
+      <p id="complete-stats" class="muted"></p>
+      <div class="actions">
+        <button id="btn-next" class="primary">下一测试室 →</button>
+        <button id="btn-replay" class="ghost">重玩本关</button>
+        <button id="btn-to-menu" class="ghost">返回目录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="victory-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="eyebrow">ALL CHAMBERS CLEARED</div>
+      <h2>裂隙工坊 · 全部通关</h2>
+      <p id="victory-stats" class="muted"></p>
+      <p class="lead small">你已完成全部空间测试。动量、重力与连通性，现在都在你的掌控之中。</p>
+      <div class="actions">
+        <button id="btn-victory-menu" class="primary">返回测试目录</button>
+        <button id="btn-victory-replay" class="ghost">从第一关重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/math.js?v=7"></script>
+  <script src="src/gl.js?v=7"></script>
+  <script src="src/audio.js?v=7"></script>
+  <script src="src/levels.js?v=7"></script>
+  <script src="src/physics.js?v=7"></script>
+  <script src="src/renderer.js?v=7"></script>
+  <script src="src/main.js?v=7"></script>
+</body>
+</html>
